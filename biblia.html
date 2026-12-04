@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guio · Biblia de estudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, sereno, minimalista, como un journal de oración.
+   IDEA: un cuaderno de estudio abierto: la Escritura a la izquierda, el margen para notas a la derecha, y una hoja grande para dibujar.
+   PICTURE: el propio lector con flores de línea fina en rosa dorado que enmarcan la página.
+   COLOUR and TYPE: blanco, negro y rosa dorado (#b76e79 / #e8c4b8); Cormorant Garamond para la Escritura, Jost para la interfaz.
+   LAYOUT: cabecera con selector de pasaje, dos columnas (texto y notas) y lienzo a todo el ancho; se apila bajo 900px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121011);--paper:light-dark(#fdf8f6,#1c1819);
+  --ink:light-dark(#141213,#f4eeec);--soft:light-dark(#6d6466,#b9adaf);
+  --rose:light-dark(#b76e79,#d99aa3);--blush:light-dark(#f3e1dc,#3a2a2d);
+  --line:light-dark(#ead7d1,#3b3133);--sel:light-dark(#fbeeea,#2e2326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+button,select,textarea,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding-block:22px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:44px;height:44px;color:var(--rose)}
+.brand b{font:600 30px/1 "Cormorant Garamond",serif;letter-spacing:.02em}
+.brand small{display:block;color:var(--soft);font-size:13px}
+.pick{display:flex;flex-wrap:wrap;gap:10px}
+select,.btn{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 18px;cursor:pointer}
+select{padding-right:34px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--rose) 50%),linear-gradient(135deg,var(--rose) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.btn:hover,select:hover{border-color:var(--rose)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.vine{position:absolute;right:-20px;top:-10px;width:260px;height:130px;color:var(--rose);opacity:.35;pointer-events:none}
+main{padding-block:clamp(24px,4vw,48px)}
+.book{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,36px);position:relative}
+.ref{color:var(--rose);font-size:14px;margin-bottom:6px}
+.chap h2{font-size:clamp(34px,4.5vw,50px);margin-bottom:22px}
+.verses{font:500 21px/1.7 "Cormorant Garamond",Georgia,serif;max-width:66ch}
+.v{display:inline;cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .2s}
+.v:hover{background:var(--sel)}
+.v.act{background:var(--blush)}
+.v sup{font:500 12px Jost,sans-serif;color:var(--rose);margin-right:4px}
+.v.has sup::after{content:"•";margin-left:2px}
+.chap .flower{position:absolute;right:18px;bottom:14px;width:90px;height:90px;color:var(--rose);opacity:.5}
+.note{font-size:13px;color:var(--soft);margin-top:24px;border-top:1px dashed var(--line);padding-top:12px}
+.notes h3{font-size:28px;margin-bottom:4px}
+.notes p.hint{color:var(--soft);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+textarea{width:100%;min-height:200px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);font-size:16px;line-height:1.6;
+  background-image:repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px);background-attachment:local;background-position:0 13px}
+.saved{font-size:13px;color:var(--soft);min-height:20px;margin-top:6px}
+.list{margin-top:18px;display:grid;gap:8px}
+.list button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+.list button span{color:var(--rose);font-size:13px;display:block}
+.list .empty{color:var(--soft);font-size:14px}
+.draw{margin-top:clamp(24px,4vw,40px)}
+.dhead{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;margin-bottom:14px}
+.dhead h3{font-size:clamp(28px,3.5vw,40px);margin-right:auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line);cursor:pointer;padding:0}
+.sw.on{outline:2px solid var(--ink)}
+.size{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+input[type=range]{accent-color:var(--rose);width:110px}
+.sheet{position:relative;height:clamp(420px,62vh,680px);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;touch-action:none}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.sheet .corner{position:absolute;left:14px;bottom:10px;width:120px;height:70px;color:#b76e79;opacity:.35;pointer-events:none}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px;padding-block:22px 40px}
+footer a{color:var(--rose)}
+@media(max-width:900px){.book{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.vine{display:none}.verses{font-size:19px}.pick{width:100%}.pick select{flex:1}}
+@media(prefers-reduced-motion:reduce){.v{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fl" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+    <path d="M50 92C48 70 52 55 50 38"/>
+    <path d="M50 70c-10-4-18-2-24 6 9 3 17 1 24-6zM50 60c9-6 18-6 24 0-8 5-16 5-24 0z"/>
+    <path d="M50 38c-6-6-6-14 0-22 6 8 6 16 0 22zM50 38c-8 1-15-3-18-11 9-1 15 3 18 11zM50 38c8 1 15-3 18-11-9-1-15 3-18 11z"/>
+    <circle cx="50" cy="31" r="2.2"/>
+  </symbol>
+</svg>
+<header>
+  <svg class="vine" viewBox="0 0 260 130" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+    <path d="M10 120C60 90 90 100 130 70s80-30 120-60"/>
+    <use href="#fl" x="80" y="40" width="60" height="60" transform="rotate(-20 110 70)"/>
+    <use href="#fl" x="170" y="0" width="70" height="70" transform="rotate(15 205 35)"/>
+    <path d="M60 98c-6-10-2-18 8-20 0 10-3 16-8 20zM150 62c2-11 10-15 19-11-4 9-10 12-19 11z"/>
+  </svg>
+  <div class="wrap top">
+    <a class="brand" href="./" style="color:inherit;text-decoration:none" aria-label="Volver a la portada">
+      <svg viewBox="0 0 100 100"><use href="#fl"/></svg>
+      <div><b>Guio</b><small>Biblia, notas y dibujo</small></div>
+    </a>
+    <div class="pick">
+      <label class="sr" for="pas" style="position:absolute;left:-9999px">Pasaje</label>
+      <select id="pas"></select>
+      <button class="btn" id="prev" aria-label="Pasaje anterior">‹</button>
+      <button class="btn" id="next" aria-label="Pasaje siguiente">›</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="book">
+    <article class="card chap">
+      <div class="ref" id="ref"></div>
+      <h2 id="title"></h2>
+      <div class="verses" id="verses"></div>
+      <p class="note">Texto de muestra: Reina-Valera 1909 (dominio público). Toca un versículo para escribir una nota sobre él.</p>
+      <svg class="flower" aria-hidden="true"><use href="#fl"/></svg>
+    </article>
+
+    <aside class="card notes">
+      <h3>Mis notas</h3>
+      <p class="hint" id="hint"></p>
+      <div class="tabs">
+        <button class="btn on" id="tChap">Del capítulo</button>
+        <button class="btn" id="tVerse" disabled>Del versículo</button>
+      </div>
+      <label for="txt" style="position:absolute;left:-9999px">Nota</label>
+      <textarea id="txt" placeholder="Escribe lo que Dios te habla hoy…"></textarea>
+      <div class="saved" id="saved"></div>
+      <div class="list" id="list"></div>
+    </aside>
+  </div>
+
+  <section class="draw">
+    <div class="dhead">
+      <h3>Lienzo de dibujo</h3>
+      <div class="tools">
+        <div id="sws" style="display:flex;gap:8px"></div>
+        <label class="size">Grosor <input type="range" id="sz" min="1" max="30" value="4"></label>
+        <button class="btn" id="eraser">Borrador</button>
+        <button class="btn" id="undo">Deshacer</button>
+        <button class="btn" id="clear">Limpiar</button>
+      </div>
+    </div>
+    <div class="sheet" id="sheet">
+      <svg class="corner" viewBox="0 0 120 70" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M5 65C35 50 60 55 90 30" stroke-width="1"/>
+        <use href="#fl" x="55" y="0" width="50" height="50"/>
+      </svg>
+      <canvas id="cv" aria-label="Lienzo para dibujar"></canvas>
+    </div>
+    <div class="saved" id="dsaved">Tu dibujo se guarda solo, por capítulo, en este navegador.</div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Prototipo. Pasajes de muestra de la Reina-Valera 1909 (dominio público). La Reina-Valera 1960 tiene derechos de las Sociedades Bíblicas Unidas y requiere licencia o una API autorizada. Las notas y dibujos se guardan solo en este navegador.
+</footer>
+
+<script>
+{
+const P=[
+ {id:"gen-1",book:"Génesis",ch:1,title:"La creación",v:[
+  "En el principio crió Dios los cielos y la tierra.",
+  "Y la tierra estaba desordenada y vacía, y las tinieblas estaban sobre la haz del abismo, y el Espíritu de Dios se movía sobre la haz de las aguas.",
+  "Y dijo Dios: Sea la luz: y fué la luz.",
+  "Y vió Dios que la luz era buena: y apartó Dios la luz de las tinieblas.",
+  "Y llamó Dios á la luz Día, y á las tinieblas llamó Noche: y fué la tarde y la mañana un día."]},
+ {id:"sal-23",book:"Salmos",ch:23,title:"Jehová es mi pastor",v:[
+  "Jehová es mi pastor; nada me faltará.",
+  "En lugares de delicados pastos me hará yacer: junto á aguas de reposo me pastoreará.",
+  "Confortará mi alma; guiaráme por sendas de justicia por amor de su nombre.",
+  "Aunque ande en valle de sombra de muerte, no temeré mal alguno; porque tú estarás conmigo: tu vara y tu cayado me infundirán aliento.",
+  "Aderezarás mesa delante de mí, en presencia de mis angustiadores: ungiste mi cabeza con aceite: mi copa está rebosando.",
+  "Ciertamente el bien y la misericordia me seguirán todos los días de mi vida: y en la casa de Jehová moraré por largos días."]},
+ {id:"jn-3",book:"Juan",ch:3,start:16,title:"De tal manera amó Dios",v:[
+  "Porque de tal manera amó Dios al mundo, que haya dado á su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.",
+  "Porque no envió Dios á su Hijo al mundo, para que condene al mundo, mas para que el mundo sea salvo por él."]},
+ {id:"fil-4",book:"Filipenses",ch:4,start:6,title:"La paz de Dios",v:[
+  "Por nada estéis afanosos; sino sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias.",
+  "Y la paz de Dios, que sobrepuja todo entendimiento, guardará vuestros corazones y vuestros entendimientos en Cristo Jesús."]}
+];
+const $=s=>document.getElementById(s);
+const store={get(k,d){try{const x=localStorage.getItem("guio:"+k);return x==null?d:JSON.parse(x)}catch{return d}},
+  set(k,v){try{localStorage.setItem("guio:"+k,JSON.stringify(v));return true}catch{return false}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cur=0,verse=null,mode="chap";
+$("pas").innerHTML=P.map((p,i)=>`<option value="${i}">${p.book} ${p.ch}${p.start?":"+p.start+"–"+(p.start+p.v.length-1):""}</option>`).join("");
+
+const notes=()=>store.get("notes:"+P[cur].id,{chap:"",v:{}});
+function render(){
+  const p=P[cur],n=notes(),s=p.start||1;
+  $("pas").value=cur;$("ref").textContent=`${p.book} · capítulo ${p.ch}`;$("title").textContent=p.title;
+  $("verses").innerHTML=p.v.map((t,i)=>`<span class="v${verse===s+i?" act":""}${n.v[s+i]?" has":""}" data-n="${s+i}" tabindex="0" role="button"><sup>${s+i}</sup>${esc(t)}</span> `).join("");
+  $("tVerse").disabled=verse==null;$("tVerse").textContent=verse==null?"Del versículo":`Versículo ${verse}`;
+  $("tChap").classList.toggle("on",mode==="chap");$("tVerse").classList.toggle("on",mode==="verse");
+  $("hint").textContent=mode==="chap"?`Reflexión general de ${p.book} ${p.ch}.`:`Nota sobre ${p.book} ${p.ch}:${verse}.`;
+  $("txt").value=mode==="chap"?n.chap:(n.v[verse]||"");
+  const ks=Object.keys(n.v).filter(k=>n.v[k].trim());
+  $("list").innerHTML=ks.length?ks.map(k=>`<button data-n="${k}"><span>Versículo ${k}</span>${esc(n.v[k].slice(0,80))}${n.v[k].length>80?"…":""}</button>`).join(""):`<div class="empty">Aún no hay notas de versículos en este pasaje.</div>`;
+  $("saved").textContent="";
+  loadDrawing();
+}
+function pickVerse(n){verse=+n;mode="verse";render();$("txt").focus()}
+$("verses").addEventListener("click",e=>{const v=e.target.closest(".v");if(v)pickVerse(v.dataset.n)});
+$("verses").addEventListener("keydown",e=>{const v=e.target.closest(".v");if(v&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickVerse(v.dataset.n)}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pickVerse(b.dataset.n)});
+$("tChap").onclick=()=>{mode="chap";render()};
+$("tVerse").onclick=()=>{if(verse!=null){mode="verse";render()}};
+let tmr;
+$("txt").addEventListener("input",()=>{
+  const n=notes();if(mode==="chap")n.chap=$("txt").value;else{if($("txt").value.trim())n.v[verse]=$("txt").value;else delete n.v[verse]}
+  clearTimeout(tmr);tmr=setTimeout(()=>{
+    const ok=store.set("notes:"+P[cur].id,n);
+    const t=new Date();$("saved").textContent=ok?`Guardado a las ${t.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}`:"No se pudo guardar en este navegador.";
+    document.querySelectorAll(".v").forEach(el=>el.classList.toggle("has",!!n.v[el.dataset.n]));
+    const ks=Object.keys(n.v);$("list").innerHTML=ks.length?ks.map(k=>`<button data-n="${k}"><span>Versículo ${k}</span>${esc(n.v[k].slice(0,80))}${n.v[k].length>80?"…":""}</button>`).join(""):`<div class="empty">Aún no hay notas de versículos en este pasaje.</div>`;
+  },400);
+});
+const go=i=>{cur=(i+P.length)%P.length;verse=null;mode="chap";store.set("cur",cur);render()};
+$("pas").onchange=e=>go(+e.target.value);$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+
+/* Lienzo */
+const cv=$("cv"),ctx=cv.getContext("2d"),sheet=$("sheet");
+const COLS=["#141213","#b76e79","#e8c4b8","#8a9a86","#6f88a8"];
+let col=COLS[0],erase=false,hist=[],drawing=false,last=null;
+$("sws").innerHTML=COLS.map((c,i)=>`<button class="sw${i?"":" on"}" style="background:${c}" data-c="${c}" aria-label="Color ${i+1}"></button>`).join("");
+$("sws").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;col=b.dataset.c;erase=false;$("eraser").classList.remove("on");
+  document.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b))};
+$("eraser").onclick=()=>{erase=!erase;$("eraser").classList.toggle("on",erase)};
+function size(){
+  const r=sheet.getBoundingClientRect(),d=window.devicePixelRatio||1,snap=cv.width?cv.toDataURL():null;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);
+  if(snap)paint(snap);
+}
+function paint(url){const im=new Image();im.onload=()=>{const r=sheet.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.drawImage(im,0,0,r.width,r.height)};im.src=url}
+function saveDrawing(){const ok=store.set("draw:"+P[cur].id,cv.toDataURL("image/png"));
+  $("dsaved").textContent=ok?"Dibujo guardado en este navegador.":"El dibujo es muy grande para guardarlo aquí; sigue visible mientras la página esté abierta."}
+function loadDrawing(){const r=sheet.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);hist=[];
+  const u=store.get("draw:"+P[cur].id,null);if(u)paint(u);
+  $("dsaved").textContent="Tu dibujo se guarda solo, por capítulo, en este navegador."}
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5}};
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);drawing=true;last=pt(e);
+  hist.push(ctx.getImageData(0,0,cv.width,cv.height));if(hist.length>25)hist.shift();
+  ctx.beginPath();ctx.arc(last.x,last.y,(+$("sz").value)/2,0,7);setStyle();ctx.fill()});
+function setStyle(){ctx.globalCompositeOperation=erase?"destination-out":"source-over";ctx.strokeStyle=ctx.fillStyle=col;ctx.lineCap=ctx.lineJoin="round"}
+cv.addEventListener("pointermove",e=>{if(!drawing)return;const p=pt(e);setStyle();
+  ctx.lineWidth=(+$("sz").value)*(e.pointerType==="pen"?.4+p.p:1)*(erase?3:1);
+  ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+const end=()=>{if(drawing){drawing=false;ctx.globalCompositeOperation="source-over";saveDrawing()}};
+cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+$("undo").onclick=()=>{const h=hist.pop();if(h){ctx.putImageData(h,0,0);saveDrawing()}};
+$("clear").onclick=()=>{const r=sheet.getBoundingClientRect();hist.push(ctx.getImageData(0,0,cv.width,cv.height));ctx.clearRect(0,0,r.width,r.height);saveDrawing();$("dsaved").textContent="Lienzo limpio. Puedes deshacer si fue sin querer."};
+const ro=new ResizeObserver(size);ro.observe(sheet);
+
+cur=Math.min(Math.max(+store.get("cur",0)||0,0),P.length-1);size();render();
+}
+</script>
+</body>
+</html>
